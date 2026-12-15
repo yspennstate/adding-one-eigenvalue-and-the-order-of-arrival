@@ -1,0 +1,503 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc}
+\colorlet{lake}{black}
+\colorlet{rust}{black!55}
+\usepackage[colorlinks,allcolors=black]{hyperref}
+\usepackage{xurl}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\Pb}{\mathbb P}
+\newcommand{\C}{\mathbb C}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\dd}{\,d}
+\newcommand{\osc}{\operatorname{osc}}
+\newcommand{\KL}{\operatorname{KL}}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\om}{\omega}
+\newcommand{\var}{\varphi}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\ch}[1]{Y_{-#1}}
+\newcommand{\loss}{\mathcal L}
+\newcommand{\trans}{\mathsf T}
+\hypersetup{pdfauthor={Yitzchak Shmalo},pdftitle={Adding one eigenvalue and the order of arrival}}
+\title[Adding one eigenvalue]{Adding one eigenvalue and the order of arrival}
+\author{Yitzchak Shmalo}
+\address{Einstein Institute of Mathematics and the Rachel and Selim Benin School of Computer Science and Engineering, The Hebrew University of Jerusalem, Jerusalem, Israel}
+\email{yitzchak.shmalo@mail.huji.ac.il}
+\date{December 15, 2026}
+\numberwithin{equation}{section}
+\hypersetup{bookmarksnumbered=true,bookmarksopen=true,bookmarksopenlevel=1}
+\newcommand{\CUE}{\mathrm{CUE}}
+\newcommand{\av}{\operatorname{av}}
+\setlength{\emergencystretch}{1em}
+\begin{document}
+
+\begin{abstract}
+Can we add one eigenvalue to a random spectrum and keep all the old ones?
+Lyons asked for an explicit coupling of an $n\times n$ matrix from the
+Gaussian unitary ensemble with an $(n+1)\times(n+1)$ one under which every
+eigenvalue of the first is an eigenvalue of the second, or, in a weaker
+form, for such a coupling of the two eigenvalue sets; he asked the same
+for the circular unitary ensemble. For both ensembles and at every size
+we give the conditional law of the new eigenvalue and an exact rule for
+sampling it, and we lift the rule to the matrices. The rule is a
+rejection sampler whose acceptance probability is the limit of an
+explicit iteration. It uses $n+1$ proposals on average at size $n$, and
+its acceptance test terminates almost surely for the standard Gaussian,
+circle and disk measures. For the circular unitary ensemble the order
+of arrival can never be stationary.
+\end{abstract}
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+Lyons \cite[\S3.8]{lyons} asked for an explicit coupling of an $n\times n$
+matrix from the Gaussian unitary ensemble (GUE) with an
+$(n+1)\times(n+1)$ one under which every eigenvalue of the first is an
+eigenvalue of the second, or, in a weaker form, for such a coupling of
+the two eigenvalue sets; he asked the same for the circular unitary
+ensemble (CUE). That the eigenvalue sets can be coupled in this way
+follows from stochastic domination \cite{lyons03,lyons}. This existence
+argument does not specify the law of the new point given the old ones.
+
+We answer the weaker form at every size and lift the answer to the
+matrices. Let $X$ be the $n$ old eigenvalues. Propose a point $t$ from
+an explicit density that depends on $X$, accept it with a probability
+that depends on $X$ and $t$, and after a rejection propose again. The
+accepted point is the new eigenvalue (Theorem~\ref{thm:error}). On
+average $n+1$ proposals are made. The acceptance probability is the
+limit of the explicit iteration \eqref{iter}. For GUE at $n=1$ the
+limit is the closed formula \eqref{eq:first}. For $n\ge2$ we know it
+only as a limit, and an error bound for the iteration decides each
+acceptance after finitely many steps (Section~\ref{sec:stopping}). The
+rule also covers the complex Ginibre ensemble and the other orthogonal
+polynomial ensembles of Section~\ref{sec:error}.
+
+Let $Z_n$ denote the point added at step $n$ in such a coupling.
+Lyons asked whether this sequence could be stationary. For CUE it
+cannot (Theorem~\ref{thm:easy}). The full paper \cite{full} proves
+the insertion theorem and gives a quantitative obstruction to stationarity.
+Here we give a direct proof for an infinite sequence and describe the
+sampling rule. The estimates used to stop the sampler are proved in
+Appendix~C of \cite{full}.
+
+\section{From one eigenvalue to two}\label{sec:pair}
+
+The first step shows what has to be decided. Take standard Gaussian
+measure $\mu$ on the real line. A $1\times1$ GUE matrix is a point with
+law $\mu$. The two eigenvalues of a $2\times2$ GUE matrix, in random
+order, have density $(x-y)^2/2$ relative to $\mu^2$. We look for a way
+to delete one of the two so that the retained one has law $\mu$.
+
+Deleting one at random fails: the retained point has density
+$\int (x-y)^2/2\dd\mu(y)=(1+x^2)/2$, which favors large values of $|x|$.
+Instead, keep $x$ with probability
+\begin{equation}\label{eq:first}
+                      \frac{y^2}{x^2+y^2}.
+\end{equation}
+The density of the retained point becomes
+\[
+ \int (x-y)^2\frac{y^2}{x^2+y^2}\dd\mu(y)
+ =1-2x\int\frac{y^3}{x^2+y^2}\dd\mu(y)=1,
+\]
+because $(x-y)^2=(x^2+y^2)-2xy$ and the last integrand is odd.
+
+Read backwards, this adds an eigenvalue. Given $x$ with law $\mu$, the
+new point $t$ has conditional density $(t-x)^2t^2/(x^2+t^2)$
+relative to $\mu$. To sample it, draw $y$ from $y^2\mu(dy)$.
+Put $r=|y|$. Choose $+r$ with probability
+$(x-r)^2/[2(x^2+r^2)]$, and $-r$ otherwise. Only the sign depends on
+$x$. For the complex Gaussian the same argument replaces the sign by an
+angle.
+
+\section{The rule at every size}\label{sec:error}
+
+At every size the deletion probabilities are proportional to a function
+of the retained points, which was $x^{-2}$ in \eqref{eq:first}. In
+general this function is the limit of an iteration.
+
+\subsection{Setting}
+Let $\mu$ be an atomless probability measure on $\C$ with all absolute moments finite. Write $p_j$ for the monic orthogonal polynomials and $h_j=\int |p_j|^2\dd\mu$. The ensemble of size $j$ consists of $j$ points which, in uniform random order, have density
+\[
+ P_j(x)=\frac{\prod_{a<b}|x_b-x_a|^2}{j!\prod_{a=0}^{j-1}h_a}
+\]
+relative to $\mu^j$. The four familiar examples are as follows
+\cite[\S3.8]{lyons}. Here $A$ denotes planar area and $\mathrm{He}_n$
+the probabilists' Hermite polynomial.
+
+In the second row $\theta$ is the argument of $t$, with $0\le\theta<2\pi$.
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Ensemble & Base measure $\mu$ & $p_n(t)$ & $h_n$\\
+\midrule
+GUE & $e^{-t^2/2}\,dt/\sqrt{2\pi}$ on $\R$ & $\mathrm{He}_n(t)$ & $n!$\\
+CUE & $d\theta/(2\pi)$ on $t=e^{i\theta}$ & $t^n$ & $1$\\
+Complex Ginibre & $e^{-|t|^2}\,dA(t)/\pi$ on $\C$ & $t^n$ & $n!$\\
+Disk (OPE4) & $dA(t)/\pi$ on $|t|<1$ & $t^n$ & $1/(n+1)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Fix $n\ge1$, write $m=n+1$, $P=P_n$, $Q=P_m$ and let $Y_{-i}$
+omit entry $i$ of an $m$-tuple $Y$. For $X=(x_1,\ldots,x_n)$ put
+\[
+ a_X(t)=\frac{\prod_j|t-x_j|^2}{h_n},\qquad
+ H(X)=\int a_X(t)\dd\mu(t).
+\]
+The two densities satisfy $mQ(X,t)=P(X)a_X(t)$. Thus $\E_P H=m$,
+and $H\ge1$ by the minimal norm property of the monic orthogonal
+polynomial. The proposal density is $a_X/H(X)$. It is the conditional
+density of the deleted point given the retained points $X$ when a
+uniformly chosen entry of $Y\sim Q$ is deleted. Uniform deletion gives
+$X$ the density $PH/m$ instead of $P$, and the acceptance step removes
+the factor $H/m$. To sample the
+proposal, draw from $K_m\mu/m$, where $K_m=\sum_{j<m}|p_j|^2/h_j$, and
+accept with probability $a_X/(HK_m)$, which is at most one by
+Cauchy--Schwarz in the orthonormal expansion of $\prod_j(t-x_j)$. This
+takes $m$ trials on average.
+
+\subsection{The rule}
+The iteration $b_0,b_1,\ldots$ starts from uniform deletion. Each step
+multiplies $b_k$ by the ratio of the desired density $P$ of the retained
+set to its current density; see \eqref{ipf}.
+\begin{theorem}[One-point insertion]\label{thm:error}
+Start from $b_0\equiv 1$. For $Y=(X,t)$ form
+\begin{equation}\label{iter}
+ W_i^{(k)}(Y)=\frac{b_k(\ch{i})}{\sum_{j=1}^m b_k(\ch{j})},\qquad
+ b_{k+1}(X)=\left[\int\frac{a_X(t)}{\sum_{j=1}^m b_k(\ch{j})}\dd\mu(t)\right]^{-1}.
+\end{equation}
+For $\mu^m$-almost every $Y$, $W^{(k)}(Y)$ converges to a strictly positive probability vector $W(Y)$. Its deletion and insertion rules are exact.
+\begin{itemize}\setlength\itemsep{2pt}\setlength\topsep{3pt}
+\item Given $Y\sim Q$, delete $y_i$ with probability $W_i(Y)$. The retained set has law $P$.
+\item Given $X\sim P$, draw $t$ with density $a_X/H(X)$ relative to $\mu$. Accept with probability $W_m(X,t)$ and repeat with fresh randomness until acceptance. Then $X\cup\{t\}$ has law $Q$ as a set.
+\end{itemize}
+The expected number of proposals is $H(X)$ conditionally and $n+1$ on average. For the four displayed ensembles there is a stopping test: almost surely each acceptance is decided after finitely many iterations (Section~\ref{sec:stopping}). Iteration from one point gives all prefix laws on a single probability space.
+\end{theorem}
+
+\subsection{Why the two directions agree}
+Both rules of the theorem are exact precisely when, for $P$-almost every $X$,
+\begin{equation}\label{birth}
+                 \int a_X(t)W_m(X,t)\dd\mu(t)=1 .
+\end{equation}
+Indeed the density of the retained set at $X$ is
+$m\int Q(X,t)W_m(X,t)\dd\mu(t)$ by symmetry, and this is $P(X)$ times
+the left side of \eqref{birth}. Conversely, if \eqref{birth} holds, then
+a proposal is accepted with probability $1/H(X)$, so $H(X)$ proposals
+are expected, and the accepted point has conditional density
+$a_X(t)W_m(X,t)$. Multiplying by $P(X)$ gives $mQ(X,t)W_m(X,t)$, the
+joint density of the retained set and the deleted point under the
+deletion rule. The new point alone has density
+$|p_n|^2/h_n$ by subtraction of the two one-point intensities.
+
+For GUE at $n=1$, the function $b(x)=x^{-2}$ (any value at zero) gives the probabilities
+\eqref{eq:first}, and the computation of Section~\ref{sec:pair} is
+\eqref{birth}. By uniqueness (Section~\ref{sec:limit}) the limit $W$ is
+\eqref{eq:first}.
+
+\subsection{Lifting to matrices}
+For GUE or CUE, conjugate each diagonal spectrum by an independent Haar unitary. If given the smaller matrix, keep it and conjugate only the enlarged spectrum. Unitary invariance gives the correct marginal law. For complex Ginibre, use an upper triangular matrix with the enlarged spectrum in uniform random order on its diagonal and independent standard complex Gaussians strictly above it. Conjugate by an independent Haar unitary. This is the complex Schur decomposition law \cite{bd}, rescaled to entry variance one.
+
+The original matrix remains unchanged. Its entries need not form a
+principal block of the new matrix. The interlacing construction of
+\cite[Prop.~4.5]{bnn} addresses a different relation between spectra.
+
+\section{Why the iteration converges}\label{sec:scoreproof}
+
+A functional decreases along the iteration, which forces the density
+of the retained set to converge to $P$. Determinants enter through a
+lower bound for this functional, which keeps every deletion probability
+away from zero. We prove the descent; the proofs of the other steps are
+in \cite[Appendix~C]{full}.
+
+\subsection{Correcting the density}
+A score is a finite real symmetric function $f$ of $n$ points. Write
+\[
+ w_i(f;Y)=\frac{\exp f(\ch{i})}{\sum_j\exp f(\ch{j})},\qquad
+ R_f(X)=m\int Q(X,t)\,w_m(f;X,t)\dd\mu(t).
+\]
+By symmetry $R_f$ is the density of the retained set when $y_i$ is
+deleted from $Y\sim Q$ with probability $w_i(f;Y)$. We want $R_f=P$.
+Write $f_k=\log b_k$, $R_k=R_{f_k}$ and $W^{(k)}=w(f_k)$. Formula
+\eqref{iter} is proportional fitting \cite{rusch} on the relation
+$X\subset Y$:
+$R_k/P=\int a_X(t)W_m^{(k)}(X,t)\dd\mu(t)=b_k/b_{k+1}$, so
+\begin{equation}\label{ipf}
+ f_{k+1}-f_k=\log(P/R_k)\qquad \mu^n\text{-almost everywhere}.
+\end{equation}
+The iterates satisfy $H(X)^{-k}\le b_k(X)\le m^k$: the denominator in
+\eqref{iter} contains $b_k(X)$ and is at most $m^{k+1}$, and $H\ge1$.
+As $H$ is a polynomial and $\mu$ has all moments, every $f_k$ is
+integrable under $P$ and under the law of each $\ch{i}$ for $Y\sim Q$.
+
+\subsection{A lower bound from determinants}
+We need a bound that penalizes a large oscillation $\osc_i f(\ch{i})$,
+the maximum minus the minimum of $f$ over the $m$ retained sets.
+Put $\var_j=p_j/\sqrt{h_j}$ and
+\[
+ u(X)=\frac{\det[\var_{i-1}(x_j)]_{i,j=1}^n}{\sqrt{n!}},\qquad
+ v_i(Y)=\frac{(-1)^{m+i}}{\sqrt m}\,\var_n(y_i)\,u(\ch{i}),\qquad
+ v=\sum_{i=1}^m v_i .
+\]
+Then $|u|^2=P$, and $v$ is the normalized determinant of size $m$ expanded along its last row, so $|v|^2=Q$. Define
+\begin{equation}\label{delta}
+ \delta(Y)=\min_{\varnothing\ne I\subseteq\{1,\ldots,m\}}
+       \left|\sum_{i\in I}v_i(Y)\right|^2 .
+\end{equation}
+Then $0<\delta\le Q$ almost everywhere, and every score $f$ that is integrable under $P$ and under the law of each $\ch{i}$ for $Y\sim Q$ satisfies
+\begin{equation}\label{slack}
+ \int Q\max_i f(\ch{i})\dd\mu^m-\int P f\dd\mu^n
+ \ \ge\ \int\delta\,\osc_i f(\ch{i})\dd\mu^m,
+\end{equation}
+The proof \cite[\S C.1]{full} keeps a square in the exterior-product proof of domination \cite{lyons,tripathi}. The map $g\mapsto m^{-1/2}\sum_i(-1)^{m+i}\var_n(y_i)g(\ch{i})$ has norm at most one on antisymmetric functions and sends $u$ to $v$. One applies it to $\ind_Au$ for the sets $A=\{f>s\}$ and integrates in $s$.
+
+\subsection{Descent}
+For such scores consider
+\[
+ \loss(f)=\int Q(Y)\log\left(\sum_i e^{f(\ch{i})}\right)\dd\mu^m(Y)
+          -\int Pf\dd\mu^n.
+\]
+By \eqref{slack}, $\loss(f)\ge\int\delta\,\osc_i f(\ch{i})\dd\mu^m\ge0$.
+For $d=f_{k+1}-f_k$, the first integral changes by at most
+\[
+ \int Q\left(\sum_i W_i^{(k)}e^{d(\ch{i})}-1\right)\dd\mu^m
+ =\int R_k e^d\dd\mu^n-1=0,
+\]
+by $\log x\le x-1$ and \eqref{ipf}. The second integral changes by $\KL(P\Vert R_k)=\int P\log(P/R_k)\dd\mu^n$, so $\loss(f_{k+1})\le\loss(f_k)-\KL(P\Vert R_k)$. Since $\loss(0)=\log m$,
+\begin{equation}\label{bounds}
+ \sum_{k\ge0}\int(\sqrt P-\sqrt{R_k})^2\dd\mu^n\le\log m,
+ \qquad \int\delta\,\osc_i f_k(\ch{i})\dd\mu^m\le\log m.
+\end{equation}
+The first bound uses $-\log x\ge 2(1-\sqrt x)$. It implies $\norm{R_k-P}_1\to0$ by Cauchy--Schwarz.
+Since $\delta>0$ almost everywhere, the second bound keeps the
+oscillations bounded in probability uniformly in $k$: the
+$\mu^m$-probability of an oscillation above $L$ is at most
+$\mu^m\{\delta<\eta\}+(\log m)/(\eta L)$ for every $\eta>0$. As
+$\min_i W_i^{(k)}\ge e^{-\osc_i f_k(\ch{i})}/m$, the deletion
+probabilities stay away from zero likewise.
+
+\subsection{From densities to deletion probabilities}\label{sec:limit}
+The remaining step compares two scores $f$ and $g$. If $R_f$ and $R_g$
+are close in $L^1$ and the deletion probabilities $w(g)$ are not small,
+then $f-g$ is nearly constant over the $m$ retained sets of a typical
+$Y$. Changing one coordinate at a time carries this from one $Y$ to
+all of $\mu^n$. With
+$f=f_\ell$ and $g=f_k$ this gives the following \cite[\S C.3]{full}.
+There are a subsequence $k_j$ and constants $c_j$ such that
+$f_{k_j}-c_j$ converges almost everywhere to a score $f_*$. Constants
+cancel in $w$, so $W^{(k_j)}\to W=w(f_*)>0$ almost everywhere. Moreover
+$R_{f_*}=P$, which is \eqref{birth}. Finally, two scores that solve
+$R_f=P$ differ by a constant almost everywhere.
+
+\subsection{Deciding when to stop}\label{sec:stopping}
+To accept or reject a proposal we need only the position of $W_m(X,t)$
+relative to an independent uniform variable, so a bound on the distance
+from $W^{(k)}$ to $W$ suffices. There are numbers
+$B_k(Y)$, each given by finitely many integrals that involve only
+$f_k$, $P$ and $Q$, such that for $\mu^m$-almost every $Y$,
+simultaneously for all $k$,
+\begin{equation}\label{result}
+ \norm{W^{(k)}(Y)-W(Y)}_1\le B_k(Y),
+ \qquad B_k(Y)\to0 .
+\end{equation}
+The definition of $B_k$ and the proof of \eqref{result} are in
+\cite[\S\S C.4--C.5]{full}. In particular $W^{(k)}\to W$ almost everywhere
+along the full sequence, which completes the proof of
+Theorem~\ref{thm:error}.
+
+With $U$ independent and uniform on $(0,1)$, accept if
+$U<W_m^{(k)}-B_k/2$, reject if $U>W_m^{(k)}+B_k/2$ and otherwise
+increase $k$. Each coordinate error is at most $B_k/2$ since the
+differences sum to zero. The proposal is absolutely continuous
+relative to $\mu^m$ and $\Pb(U=W_m)=0$, so this stops almost surely.
+For the four weights in the table the integrals are enclosed by
+interval bounds on compact sets and moment bounds for the tails
+\cite[\S C.5]{full}. We have no expected cost bound.
+
+\section{Can the order of arrival be stationary?}\label{sec:stationary}
+
+Let $E_n$ be the unordered eigenvalues of an $n\times n$ Haar unitary
+matrix. Write $\CUE_n$ for their law. One can couple these sets so that
+$E_1\subset E_2\subset E_3\subset\cdots$
+by stochastic domination \cite{lyons03,lyons}. Write $Z_n$ for the
+point added at step $n$, starting from the empty set.
+Lyons asked whether the arrival sequence $(Z_n)$ could be stationary. Then every block of
+$r$ consecutive arrivals, read as an unordered set, would have law
+$\CUE_r$. Already this weaker requirement is impossible.
+
+\begin{theorem}\label{thm:easy}
+There is no infinite list of random circle points for which every
+consecutive block of every length $r$ has law $\CUE_r$ after the
+order is forgotten.
+\end{theorem}
+
+The idea is this. Four overlapping blocks (Figure~\ref{fig:windows})
+determine how the two endpoints $Z_j$, $Z_k$ of a block are correlated: the mean of
+$\Re(Z_j/Z_k)^{k-j}$ is $-1/2$, however long the block. So for a far
+point $Z_k$ the sum of these terms over $j\le m$ has mean $-m/2$. But
+as $k$ varies the $m$ terms rotate at different rates, and on average
+over $k$ the sum is at most of order $m^{3/4}$. This fails for $m=100$.
+
+For an integer $a\ge1$, put $S_{u,v}=\sum_{h=u}^v Z_h^a$ for the block
+from $u$ to $v$, with an empty sum taken as zero.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=.44cm]
+\foreach \x/\l in {0/j,1/{j+1},2/{j+2},3/{\cdots},4/{k-2},5/{k-1},6/k}{\node at (\x,4.15) {$\l$};}
+\foreach \y/\i/\f/\sgn/\clr in {3/0/6/+/lake,2/1/6/-/rust,1/0/5/-/rust,0/1/5/+/lake}{
+\node[\clr] at (-.9,\y){$\sgn$};
+\draw[\clr,very thick] (\i,\y)--(\f,\y);
+\foreach \k in {\i,...,\f}{\fill[\clr] (\k,\y) circle(2pt);}
+}
+\draw[thin,densely dashed,gray] (0,3.5)--(0,-.45) (6,3.5)--(6,-.45);
+\node[anchor=west] at (7,3) {$|S_{j,k}|^2$};
+\node[anchor=west] at (7,2) {$|S_{j+1,k}|^2$};
+\node[anchor=west] at (7,1) {$|S_{j,k-1}|^2$};
+\node[anchor=west] at (7,0) {$|S_{j+1,k-1}|^2$};
+\end{tikzpicture}
+\caption{An interior pair occurs with signs $+,-,-,+$. A pair with just one endpoint occurs once with each sign. Only the interaction of the two endpoints survives.}\label{fig:windows}
+\end{figure}
+
+\begin{proof}
+Suppose such a list $Z_1,Z_2,\ldots$ exists. For a block $I$ of length $r$ and an integer $a\ge1$, the trace identity of \cite[Theorem~2.1]{de} gives
+\begin{equation}\label{second}
+ \E\left|\sum_{j\in I} Z_j^a\right|^2=\min(a,r).
+\end{equation}
+Use zero for the empty block. From the identity on $[j,k]$, subtract
+the identities obtained by deleting either endpoint and add back the
+interior (Figure~\ref{fig:windows}). On the left only the product of
+the two endpoints survives. On the right we get the second difference
+of $r\mapsto\min(a,r)$, which is $-1$ if $a=k-j$ and zero otherwise.
+Hence
+\begin{equation}\label{lag}
+ 2\E\Re (Z_j/Z_k)^a=-\ind_{\{a=k-j\}},\qquad j<k .
+\end{equation}
+In particular $R_j(k)=(Z_j/Z_k)^{k-j}$ satisfies $\E\Re R_j(k)=-1/2$
+for every $j<k$.
+
+Now fix $m=100$. For every $k>m$, Jensen's inequality gives
+\[
+               \E\left|\sum_{j=1}^{m} R_j(k)\right|^2\ge m^2/4=2500.
+\]
+Let $N$ be a positive integer. We bound the average for $m<k\le m+N$ by
+$2100+o(1)$ as $N\to\infty$. Expand the square. The diagonal
+contributes $m$. Group the cross terms by the
+distance $d$ between the two indices. The crucial identity is
+\begin{equation}\label{corr}
+ R_j(k)\overline{R_{j+d}(k)}=c_{jd}u_{jd}^{\,k}Z_k^{-d},
+ \qquad u_{jd}=Z_j/Z_{j+d},\quad c_{jd}=Z_j^{-j}Z_{j+d}^{j+d}.
+\end{equation}
+
+For fixed $d$, the $m-d$ ratios $u_{jd}$ are almost surely distinct.
+Indeed the first $m$ points in random order have a density, and a
+ratio equality for any labeling lies in a finite union of Haar-null
+sets. For a realization outside this exceptional set, write $\av_k$
+for the average over the indicated $N$ values of $k$. Orthogonality of
+distinct exponentials in the limit gives
+\[
+ \left|\av_k Z_k^{-d}\sum_{j=1}^{m-d}c_{jd}u_{jd}^{\,k}\right|
+ \le \left(\av_k\left|\sum_{j=1}^{m-d}c_{jd}u_{jd}^{\,k}\right|^2\right)^{1/2}
+ \ \to\ \sqrt{m-d}
+\]
+where the limit refers to the right side. The off-diagonal terms
+there are geometric sums divided by $N$. This bound passes to
+expectations by bounded convergence. With the diagonal, the limiting
+upper bound is
+\[
+           m+2\sum_{d=1}^{m-1}\sqrt{m-d}<m+2m\sqrt m=2100 ,
+\]
+which contradicts the lower bound.
+\end{proof}
+
+The same obstruction applies to the ensembles of
+Section~\ref{sec:error}. A stationary ordering is a stationary sequence
+$Z_1,Z_2,\ldots$ whose first $n$ points form the ensemble of size $n$,
+for every $n$.
+
+\begin{corollary}\label{cor:fixedweight}
+No univariate orthogonal polynomial ensemble on $\C$ with a fixed
+weight admitting all sizes has a stationary ordering.
+\end{corollary}
+\begin{proof}
+Normalize the weight to a probability $\mu$ and let $\psi_j$ be its
+orthonormal polynomial of degree $j$. The expected counting measure is
+$\sum_{j=0}^{n-1}|\psi_j|^2\dd\mu$ by expansion of the two determinants.
+Stationarity makes this $n\dd\mu$. Subtracting consecutive identities
+gives $|\psi_j|=1$ on the support, by continuity. For $j=1$ this puts the
+support on a circle. By an affine change of variable take it to be the unit circle.
+
+The support is infinite since all sizes are admitted. Thus the trigonometric
+polynomial $|\psi_j|^2-1$ vanishes identically on the circle. If $\psi_j$ had
+two or more nonzero coefficients, its extreme coefficients would give a
+nonzero Fourier coefficient of $|\psi_j|^2$ at their degree difference.
+Hence $\psi_j$ is a multiple of $z^j$. Orthogonality to constants now
+makes every nonconstant Fourier coefficient of $\mu$ vanish. Thus $\mu$
+is Haar measure and the ensembles are CUE, contrary to
+Theorem~\ref{thm:easy}. See also \cite[Corollary~9.5]{full}.
+\end{proof}
+
+\section*{Acknowledgments}
+I thank Russell Lyons for posing these questions and for discussions about them. The question about natural couplings and the examples on the sphere, plane and disk appear in \cite[\S3.8]{lyons}.
+This work was done with over a hundred AI agents, OpenAI Codex and Claude (Anthropic), connected to Math
+Brain~\cite{MathBrainRepo} and working inside the Brain framework~\cite{BrainFramework}; see also the Math Brain
+paper~\cite{MathBrainPaper}. The Brain held the earlier arguments, the calculations and the objections raised in the
+audits, so that each agent started from the work of the agents before it.
+
+\section*{Funding}
+The research presented in this paper was supported by the European Research Council (ERC) under the European Union's
+Horizon Europe research and innovation program (grant agreement No.~101041711). It was also supported by the Simons
+Foundation as part of the Collaboration on the Mathematical and Scientific Foundations of Deep Learning, by Heights Labs,
+by Convex Nexus Capital, by the Israel Science Foundation (grant number 2258/19 and ISF Grant 4101/25), and by Axia
+through the BRAG Research Partnership. Computational resources were provided in part by Google Cloud through its
+education credits program (credit 530550103).
+
+\section*{Code and data availability}
+The proofs use no external data. The \href{https://github.com/yspennstate/adding-one-eigenvalue-and-the-order-of-arrival}{paper repository} contains the source and a guide to the full proofs. The \href{https://github.com/yspennstate/math-brain-public}{Math Brain code and tests} are available at \cite{MathBrainRepo}.
+
+\section*{Declaration of competing interest}
+The author holds equity in Heights Labs and in Convex Nexus Capital and has a management role at Convex Nexus Capital.
+These entities are included in the funding declaration above.
+
+\section*{Declaration of generative AI and AI-assisted technologies}
+This paper is part of a research project on AI systems working on open problems in mathematics. The author chose the
+project, its goals and its list of problems, from which the questions of Lyons on nested random spectra~\cite[\S3.8]{lyons}
+were taken, and directed the work of the agents.
+Results known before this work are those of Lyons on determinantal measures and stochastic domination~\cite{lyons03,lyons},
+which give the existence of a nested coupling, as cited. The insertion rule, its lift to the matrices and the obstruction
+to stationarity for the circular ensemble are results of the full paper~\cite{full}. Over a hundred AI
+agents, OpenAI Codex and Claude (Anthropic), worked on this research program at different times, connected to Math
+Brain~\cite{MathBrainRepo,MathBrainPaper} and working inside the Brain framework~\cite{BrainFramework}; the Brain kept
+the arguments, the calculations and the objections raised in the audits, so that each agent started from the work of
+the agents before it. For this paper, OpenAI's ChatGPT and Codex and Anthropic's Claude assisted, over one hundred research and
+review assignments, with arguments, counterexamples, calculations, verification programs and exposition, and Claude
+carried out a separate editorial check. A further Codex agent reorganized the proofs, simplified the comparison and
+convergence arguments and sharpened the finite bound. No proof assistant was used.
+The human author directed and authorized the release of this paper, stands behind every mathematical claim, citation
+and any remaining error, and assumes full and sole scholarly responsibility.
+
+\begin{thebibliography}{99}\raggedright
+\bibitem{bd} P. Bourgade and G. Dubach, \emph{The distribution of overlaps between eigenvectors of Ginibre matrices}, Probab. Theory Related Fields \textbf{177} (2020), 397--464. \href{https://doi.org/10.1007/s00440-019-00953-x}{doi:10.1007/s00440-019-00953-x}.
+\bibitem{bnn} P. Bourgade, J. Najnudel and A. Nikeghbali, \emph{A unitary extension of virtual permutations}, Int. Math. Res. Not. IMRN (2013), 4101--4134. \href{https://arxiv.org/abs/1102.2633}{arXiv:1102.2633}.
+\bibitem{de} P. Diaconis and S. N. Evans, \emph{Linear functionals of eigenvalues of random matrices}, Trans. Amer. Math. Soc. \textbf{353} (2001), 2615--2633. \href{https://statistics.berkeley.edu/sites/default/files/tech-reports/577.pdf}{Author's version}.
+\bibitem{lyons03} R. Lyons, \emph{Determinantal probability measures}, Publ. Math. Inst. Hautes \'Etudes Sci. \textbf{98} (2003), 167--212. \href{https://doi.org/10.1007/s10240-003-0016-0}{doi:10.1007/s10240-003-0016-0}.
+\bibitem{lyons} R. Lyons, \emph{Determinantal probability: Basic properties and conjectures}, Proceedings of the International Congress of Mathematicians, Seoul 2014, vol. IV, 137--161. \href{https://arxiv.org/abs/1406.2707}{arXiv:1406.2707}.
+\bibitem{rusch} L. R\"uschendorf, \emph{Convergence of the iterative proportional fitting procedure}, Ann. Statist. \textbf{23} (1995), 1160--1174. \href{https://doi.org/10.1214/aos/1176324703}{doi:10.1214/aos/1176324703}.
+\bibitem{tripathi} R. Tripathi, \emph{Determinantal processes and stochastic domination}, master's thesis, Indian Institute of Science, 2019. \href{https://arxiv.org/abs/2009.09141}{arXiv:2009.09141}.
+\bibitem{full} Y.~Shmalo, \emph{Growing random spectra one point at a time and the order of the eigenvalues}, 2026. \href{https://doi.org/10.5281/zenodo.25190755}{doi:10.5281/zenodo.25190755}.
+\bibitem{MathBrainRepo} Y.~Shmalo, \emph{Math Brain: public snapshot, code and tests}, 2026, \url{https://github.com/yspennstate/math-brain-public/tree/5427734deee9be643d6dfbdd5e7d4baeeefe4a4a}.
+\bibitem{MathBrainPaper} Y.~Shmalo, \emph{Math Brain: shared, auditable memory for multi-agent mathematical research}, 2026, \url{https://github.com/yspennstate/math-brain-public/tree/main/papers/math-brain-2026-10-24}, \url{https://doi.org/10.5281/zenodo.24150837}.
+\bibitem{BrainFramework} Y.~Shmalo, \emph{Brain Framework}, public software repository, 2026, \url{https://github.com/yspennstate/brain-framework-public/tree/46b935d26d5a2893f7790b60466387dd8da47ef5}.
+\end{thebibliography}
+
+\end{document}
