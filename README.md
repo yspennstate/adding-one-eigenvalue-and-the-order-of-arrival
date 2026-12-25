@@ -1,5 +1,7 @@
 # Adding one eigenvalue and the order of arrival
 
+Zenodo: [doi:10.5281/zenodo.25242462](https://doi.org/10.5281/zenodo.25242462) (all versions).
+
 Yitzchak Shmalo · 15 December 2026
 
 [Read the paper](paper/Adding_One_Eigenvalue.pdf) · [LaTeX source](paper/Adding_One_Eigenvalue.tex) · [Full proofs](https://doi.org/10.5281/zenodo.25190755)
